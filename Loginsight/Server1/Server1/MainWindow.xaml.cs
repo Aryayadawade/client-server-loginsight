@@ -398,7 +398,7 @@ namespace Server1
                                 );
                             }
                         }
-                        
+
                         if (message.Contains("\"type\":\"getStudentData\""))
                         {
                             try
@@ -512,7 +512,7 @@ namespace Server1
                             }
                         }
 
-                        
+
                         else if (message == "getCurrentLog")
                         {
                             var lines = liveSessionLogs
@@ -619,7 +619,7 @@ namespace Server1
                         wsClients.Remove(ws);
                         await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "", token);
                     }
-                   
+
                 }
                 catch (Exception ex)
                 {
@@ -674,7 +674,7 @@ namespace Server1
                 isServerRunning = true;
                 InitializeLogFile();
                 Log("SERVER STARTED at " + ip + ":" + serverPort, isStatus: true, statusValue: "Server started");
-                
+
                 client = server.AcceptTcpClient();
                 Log("CLIENT CONNECTED..", isStatus: true, statusValue: "connected");
                 ConnectDatabase();
@@ -837,7 +837,7 @@ namespace Server1
                         }
                     }
 
-                   
+
                 }
             }
             catch (SocketException)
@@ -953,7 +953,7 @@ namespace Server1
         }
 
 
-       
+
 
         async void BroadcastToWebSockets(string message)
         {
@@ -1388,7 +1388,7 @@ namespace Server1
                 Dispatcher.Invoke(() =>
                 {
                     cmbDBFiles.ItemsSource = null;
-                    cmbDBFiles.ItemsSource = tables; // ✅ correct dropdown
+                    cmbDBFiles.ItemsSource = tables; // correct dropdown
                 });
             }
             catch (Exception ex)
@@ -1446,7 +1446,7 @@ namespace Server1
 
         private void btnGetAllData_Click(object sender, RoutedEventArgs e)
         {
-            
+
             if (cmbDBFiles.SelectedItem == null)
             {
                 MessageBox.Show("Please select a table!");
@@ -1486,25 +1486,55 @@ namespace Server1
             {
                 MessageBox.Show("Error: " + ex.Message);
             }
-        
+
         }
 
         private void Refresh_click(object sender, RoutedEventArgs e)
         {
-           
             try
             {
-                // Reload CSV files
+                // Save selected table
+                string selectedTable = cmbDBFiles.SelectedItem?.ToString();
+
+                // Reload data
                 LoadCsvFiles();
 
-                // Reload DB tables (if connected)
-                if (!string.IsNullOrEmpty(currentConnStr))
-                {
-                    LoadDatabaseTables();
-                }
-                else
+                if (string.IsNullOrEmpty(currentConnStr))
                 {
                     MessageBox.Show("Database not connected!");
+                    return;
+                }
+
+                LoadDatabaseTables();
+
+                // Restore selection
+                if (!string.IsNullOrEmpty(selectedTable))
+                {
+                    cmbDBFiles.SelectedItem = selectedTable;
+                }
+
+                // Now fetch data
+                if (cmbDBFiles.SelectedItem != null)
+                {
+                    string tableName = cmbDBFiles.SelectedItem.ToString();
+
+                    DataTable table = new DataTable();
+
+                    using (MySqlConnection conn = new MySqlConnection(currentConnStr))
+                    {
+                        conn.Open();
+                        string query = $"SELECT * FROM {tableName}";
+                        MySqlDataAdapter adapter = new MySqlDataAdapter(query, conn);
+                        adapter.Fill(table);
+                    }
+
+                    if (studentWindow == null || !studentWindow.IsVisible)
+                    {
+                        studentWindow = new StudentTableWindow();
+                        studentWindow.Show();
+                    }
+
+                    studentWindow.LoadTable(table);
                 }
 
                 Log("Data refreshed successfully");
@@ -1515,5 +1545,7 @@ namespace Server1
             }
         }
     }
-    
 }
+
+
+
