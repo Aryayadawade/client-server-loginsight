@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>LogInSight</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- <link rel="stylesheet" href="/css/style.css"> -->
+    <style>
+        html,
+        body {
+
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+        }
+
+        .main-box {
+            width: 90vw;
+            max-width: 900px;
+            height: 100vh;
+            margin: auto;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 20px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #e6edf2;
+            border-radius: 15px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            height: 80px;
+            width: 80px;
+            border-radius: 50%;
+        }
+
+        .status {
+            background: rgb(218, 215, 215);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+
+        .status.connected {
+            background: green;
+            color: white;
+        }
+
+        .status.disconnected {
+            background: red;
+            color: white;
+        }
+
+        .status.unknown {
+            background: rgb(218, 215, 215);
+            color: black;
+        }
+
+        .tab-container {
+            background: #d9d9d9;
+            border-radius: 12px;
+            padding: 4px;
+            display: inline-flex;
+            gap: 4px;
+            margin: 15px 0;
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 6px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            background: transparent;
+            color: #555;
+        }
+
+        .tab.active {
+            background: white;
+            color: black;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+            display: block;
+        }
+
+        .main {
+            flex: 1;
+            background: #eafaff;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            cursor: pointer;
+            display: none;
+            z-index: 10;
+
+        }
+
+        .left-panel.hidden {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+
+        .left-panel {
+            width: 250px;
+            background: #e6e2df;
+            border-radius: 10px;
+            padding: 15px;
+            transition: 0.3s;
+
+            overflow: auto;
+
+        }
+
+
+
+        .date-box,
+        .field {
+            margin-bottom: 4px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        select,
+        input {
+            width: 90%;
+            padding: 6px;
+        }
+
+        .fetch {
+            width: 100%;
+            padding: 10px;
+            background: #1e3cff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .content {
+            flex: 1;
+            background: #fff;
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .tab-content {
+            display: none;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            overflow: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+            padding: 10px;
+        }
+
+        .tab-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2px 0;
+        }
+
+        .live-message {
+            background: #f1f5f9;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            word-break: break-word;
+
+        }
+
+
+        .footer {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+
+        }
+
+        .start {
+            color: #0d0d0d;
+            border: groove;
+            cursor: pointer;
+            box-shadow: 0 4px 4px 0 rgb(107, 105, 105);
+            transition: all 0.3 ease 0s;
+            background: #22c55e;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .stop {
+            background: #ef4444;
+            color: #0d0d0d;
+            border: groove;
+            cursor: pointer;
+            box-shadow: 0 4px 4px 0 rgb(107, 105, 105);
+            transition: all 0.3 ease 0s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .clear {
+            background: #cdee8f;
+            color: #0d0d0d;
+            border: groove;
+            cursor: pointer;
+            box-shadow: 0 4px 4px 0 rgb(107, 105, 105);
+            transition: all 0.3 ease 0s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .stop:active,
+        .start:active,
+        .clear:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px 0 rgb(107, 105, 105);
+        }
+
+        .btnicon {
+            height: 20px;
+            width: 20px;
+            flex-shrink: 0;
+        }
+
+        .dataBtn {
+            background: #ec970e;
+            color: #0d0d0d;
+            border: groove;
+            cursor: pointer;
+            box-shadow: 0 4px 4px 0 rgb(107, 105, 105);
+            transition: all 0.3 ease 0s;
+            border-radius: 15px;
+            padding: 5px;
+            margin-left: auto;
+        }
+
+        .dataBtn:hover {
+            box-shadow: 0 8px 20px 0 rgb(107, 105, 106);
+        }
+
+        .dataBtn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px 0 rgb(107, 105, 105);
+
+        }
+
+        /* Modal Background */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        /* Modal Box */
+        .modal-content {
+            background-color: white;
+            margin: 8% auto;
+            padding: 20px;
+            width: 60%;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        #fetchBtn {
+            display: none;
+            color: #0d0d0d;
+            border: groove;
+            cursor: pointer;
+            box-shadow: 0 4px 4px 0 rgb(107, 105, 105);
+            transition: all 0.3 ease 0s;
+            background: #2681d0;
+
+            align-items: center;
+            gap: 5px;
+            border-radius: 15px;
+            padding: 5px;
+            margin-top: 5px;
+        }
+
+        /* Close Button */
+        .close {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .refreshBtn {
+            height: 24px;
+            width: 24px;
+            cursor: pointer;
+        }
+
+        .refreshBtn:hover {
+            transform: rotate(90deg);
+            transition: 0.3s;
+        }
+
+        .refreshBtn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px 0 rgb(107, 105, 105);
+        }
+
+        #dbStatus {
+            padding: 8px;
+            font-weight: bold;
+            color: red;
+            margin-left: auto;
+            font-size: 14px;
+        }
+
+        .disconnectDB {
+            background: #dd420a;
+            color: #0d0d0d;
+            border: groove;
+            cursor: pointer;
+            box-shadow: 0 4px 4px 0 rgb(107, 105, 105);
+            transition: all 0.3 ease 0s;
+            border-radius: 15px;
+            padding: 5px;
+
+        }
+
+        .dbclick {
+
+            color: #0d0d0d;
+            border: groove;
+            cursor: pointer;
+            box-shadow: 0 4px 4px 0 rgb(107, 105, 105);
+            transition: all 0.3 ease 0s;
+            background: #2681d0;
+
+            align-items: center;
+            gap: 5px;
+            border-radius: 15px;
+            padding: 5px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-box">
+        <div class="header">
+            <div class="header-left">
+                <img src="images/logINSHIGHTLogo.png" class="icon" alt="Logo">
+                <strong style="color: #062d64;">LogInSight</strong>
+            </div>
+            <div id="dbStatus">
+                DB|Disconnected
+            </div>
+            <div class="status">Status : Unknown</div>
+
+        </div>
+        <div class="tab-wrapper">
+            <div class="tab-container">
+                <div id="liveTab" class="tab active" onclick="switchTab('live')">Live messages</div>
+                <div id="historyTab" class="tab" onclick="switchTab('history')">View History</div>
+                <div id="dataTab" class="tab" onclick="switchTab('data')">Database Content</div>
+            </div>
+            <img src="images/refresh-icon.jpg" class="refreshBtn" onclick="refreshActiveTab()" alt="" srcset="">
+
+        </div>
+        <div class="main">
+
+            <div class="menu" id="menuBtn" onclick="toggleMenu()">
+                <img src="images/Menu-Icon.png" width="22" alt="Menu">
+
+            </div>
+            <!-- <button id="refreshBtn" onclick="refreshActiveTab()">Refresh</button> -->
+
+
+            <div class="left-panel hidden" id="leftPanelHistory">
+                <div class="date-box">
+                    <label>Select Date</label>
+                    <input type="date" id="dateInput">
+                </div>
+                <div class="field">
+                    <select id="timeSelect">
+                        <option value="">Select Time</option>
+                    </select>
+                </div>
+                <select id="fileSelect">
+                    <option value="">Select a file</option>
+                </select>
+                <br><br>
+
+                <button id="historyFetch" class="fetch" onclick="fetchHistory()">Fetch</button>
+
+            </div>
+            <div class="left-panel hidden" id="leftPanelDatabase">
+
+                <div class="date-box">
+                    <label>Select Date</label>
+                    <input type="date" id="dbDateInput">
+                </div>
+
+                <div class="field">
+                    <select id="dbTimeSelect">
+                        <option value="">Select Time</option>
+                    </select>
+                </div>
+
+                <select id="dbFileSelect">
+                    <option value="">Select a file</option>
+                </select>
+                <button id="fetchBtn" class="fetch" onclick="fetchStudentData(true)">Fetch File Data</button>
+                <hr>
+                <select id="tables">
+                    <option value="">Select database file</option>
+                </select>
+                <button class="dbclick" onclick="loadTable()">load data</button>
+            </div>
+
+            <div class="content">
+                <div id="live" class="tab-content active">
+                    Live messages will appear here
+                </div>
+                <div id="history" class="tab-content">
+                    <div id="historyContent">
+                        Click the menu icon (☰) to select date, time, and file
+                    </div>
+                </div>
+
+                <div id="data" class="tab-content">
+                    View Database here
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <div class="footer">
+            <div class="button-group">
+                <button class="start" onclick="startServer()">
+                    <img src="images/PlayIcon.png" alt="Start" class="btnicon">
+                    START
+                </button>
+                <button class="stop" onclick="stopServer()">
+                    <img src="images/stopIcon.png" alt="Stop" class="btnicon">
+                    STOP
+                </button>
+                <!-- <button id="fetchBtn" style="margin-bottom: 10px;" onclick="fetchStudentData()">
+                    Fetch file Data
+                </button> -->
+                <button class="clear" onclick="clearActiveTab()">Clear</button>
+
+
+            </div>
+            <button class="dataBtn" onclick="openPopup()">Connect Database</button>
+            <button class="disconnectDB" onclick="disconnectDB()">Disconnect</button>
+
+        </div>
+
+    </div>
+    <div id="popup"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5);">
+
+        <div style="background:white; padding:20px; width:300px; margin:100px auto; border-radius:10px;">
+
+            <h3>Database Login</h3>
+
+            <input id="db" placeholder="Database Name"><br><br>
+            <input id="user" placeholder="Username"><br><br>
+            <input id="pass" type="password" placeholder="Password"><br><br>
+
+            <button onclick="connectDB()">Connect</button>
+            <button onclick="closePopup()">Cancel</button>
+        </div>
+    </div>
+
+    <br><br>
+
+
+    <!-- <table border="1">
+        <thead id="head"></thead>
+        <tbody id="body"></tbody>
+    </table> -->
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        let currentTable = "";
+        function openForm() {
+            document.getElementById("form").style.display = "block";
+        }
+        function fetchStudentData(showPopup = true) {
+
+            const file = document.getElementById("dbFileSelect").value;
+
+            if (!file) {
+                alert("Please select a file first");
+                return;
+            }
+            if (showPopup) {
+                alert("Data fetched successfully..");
+            }
+
+            if (ws && ws.readyState === WebSocket.OPEN) {
+
+                ws.send(JSON.stringify({
+                    type: "getStudentData",
+                    file: file
+                }));
+                 currentTable = file;
+            }
+        }
+       function refreshActiveTab() {
+
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert("Not connected to server!");
+        return;
+    }
+
+    // DATABASE TAB
+    if (activeTab === "data") {
+
+        if (!currentTable) {
+            console.log("No table to refresh");
+            return;
+        }
+
+        console.log("Refreshing table:", currentTable);
+
+        // ALWAYS refresh same table
+        ws.send(`getTableData|${currentTable}`);
+    }
+
+    // HISTORY TAB
+    else if (activeTab === "history") {
+        if (selectedHistoryFile) {
+            ws.send("getHistory|" + selectedHistoryFile);
+        }
+    }
+
+    // LIVE TAB
+    else if (activeTab === "live") {
+        document.getElementById("live").innerHTML = "";
+        ws.send("getCurrentLog");
+    }
+}
+        let timePickerInstance
+        document.addEventListener("DOMContentLoaded", function () {
+            // document.getElementById("fetchBtn").addEventListener("click", function () {
+            //     if (ws && ws.readyState === WebSocket.OPEN) {
+            //         ws.send(JSON.stringify({
+            //             type: "getStudentData"
+            //         }));
+
+            //     } else {
+            //         alert("WebSocket not connected");
+            //     }
+            // });
+            timePickerInstance = flatpickr("#timePicker", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "h:i K"
+            });
+
+        });
+
+        let ws;
+        let lastSelectedFile = "";
+        //let connectInterval;
+        let wasConnected = false;
+
+        function toggleMenu() {
+            // document.getElementById("leftPanel").classList.toggle("hidden");
+
+
+            if (document.getElementById("history").classList.contains("active")) {
+
+                document.getElementById("leftPanelHistory").classList.toggle("hidden");
+
+            }
+
+            if (document.getElementById("data").classList.contains("active")) {
+
+                document.getElementById("leftPanelDatabase").classList.toggle("hidden");
+
+            }
+        }
+
+        let activeTab = "live";
+        function switchTab(tab) {
+            activeTab = tab;
+            const historyPanel = document.getElementById("leftPanelHistory");
+            const dbPanel = document.getElementById("leftPanelDatabase");
+            const menu = document.getElementById("menuBtn");
+
+            document.getElementById("liveTab").classList.remove("active");
+            document.getElementById("historyTab").classList.remove("active");
+            document.getElementById("dataTab").classList.remove("active");
+            document.getElementById("live").classList.remove("active");
+            document.getElementById("history").classList.remove("active");
+            document.getElementById("data").classList.remove("active");
+
+
+            //const menu = document.getElementById("menuBtn");
+            //const panel = document.getElementById("leftPanel");
+
+            if (tab === "live") {
+                document.getElementById("liveTab").classList.add("active");
+                document.getElementById("live").classList.add("active");
+                menu.style.display = "none";
+                historyPanel.classList.add("hidden"); // Hide panel
+                dbPanel.classList.add("hidden");
+                historyFetch.style.display = "none";
+                fetchBtn.style.display = "none";
+
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    // const liveDiv = document.getElementById("live");
+                    // liveDiv.innerHTML = "";
+                    // liveDiv.dataset.empty = "true";
+                    ws.send("getCurrentLog");
+                }
+            } else if (tab === "history") {
+                document.getElementById("historyTab").classList.add("active");
+                document.getElementById("history").classList.add("active");
+
+                menu.style.display = "block"; // Show menu icon
+                historyPanel.classList.add("hidden"); // Keep panel hidden by default
+                historyFetch.style.display = "block";
+                fetchBtn.style.display = "none";
+                dbPanel.classList.add("hidden");
+
+                // const timeSelect=document.getElementById("timeSelect");
+                // const fileSelect=document.getElementById("fileSelect");
+
+                // timeSelect.innerHTML='<option value="">Select Time</option>';
+                // fileSelect.innerHTML='<option value="">Select File</option>';
+                // window.fileTimeMap={};
+                // // Initialize date picker with today
+                // const dateInput = document.getElementById("dateInput");
+                // if(dateInput.value){
+                //     dateInput.dispatchEvent(new Event("change"));
+                // }
+                const timeSelect = document.getElementById("dateInput");
+                setTimeout(() => {
+                    if (dateInput.value) {
+                        dateInput.dispatchEvent(new Event("change"));
+                    }
+                }, 100);
+
+            }
+            else if (tab === "data") {
+                document.getElementById("dataTab").classList.add("active");
+                document.getElementById("data").classList.add("active");
+                menu.style.display = "block";
+                historyPanel.classList.add("hidden"); // Hide panel
+                dbPanel.classList.add("hidden");
+                historyFetch.style.display = "none";
+                fetchBtn.style.display = "inline-block";
+
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send("getDB");
+                }
+            }
+        }
+        document.getElementById("dateInput").addEventListener("change", function () {
+            const selectedDate = this.value;
+            if (ws && ws.readyState === WebSocket.OPEN && selectedDate) {
+                ws.send("getFiles|" + selectedDate);
+            }
+        });
+        // Event Listener: When Date is Selected -> Fetch Files for that Date
+        document.getElementById("fileSelect").addEventListener("change", function () {
+
+            const fullValue = this.value;
+            if (!fullValue) return;
+
+            console.log("Full value:", fullValue);
+
+            // Extract only file name (remove path if any)
+            const fileName = fullValue.split(/[\\/]/).pop();
+
+            console.log("File name:", fileName);
+
+            // Match time pattern _HH-MM before .txt
+            const match = fileName.match(/_(\d{2})-(\d{2})\.txt$/);
+
+            if (!match) {
+                console.log("Time pattern not found");
+                return;
+            }
+
+            const hour = parseInt(match[1]);
+            const minute = parseInt(match[2]);
+
+            console.log("Extracted:", hour, minute);
+
+            const dateObj = new Date();
+            dateObj.setHours(hour);
+            dateObj.setMinutes(minute);
+            dateObj.setSeconds(0);
+
+            if (timePickerInstance) {
+                timePickerInstance.setDate(dateObj, true);
+            }
+
+            //fetchHistory();
+        });
+
+        document.getElementById("timeSelect").addEventListener("change", function () {
+
+            const selectedTime = this.value;
+            const fileSelect = document.getElementById("fileSelect");
+
+            fileSelect.innerHTML = '<option value="">Select a file</option>';
+
+            if (selectedTime && window.fileTimeMap[selectedTime]) {
+
+                const fileName = window.fileTimeMap[selectedTime];
+
+                const option = document.createElement("option");
+                option.value = fileName;
+                option.textContent = fileName;
+                fileSelect.appendChild(option);
+
+                fileSelect.value = fileName;
+
+                //auto fetch history
+                ///fetchHistory();
+            }
+
+        });
+
+        // document.getElementById("fetchBtn").addEventListener("click", function () {
+        //     ws.send(JSON.stringify({
+        //         type: "getStudentData"
+        //     }));
+        // });
+        document.querySelectorAll(".tab").forEach(tab => {
+            tab.addEventListener("click", function () {
+                const fetchBtn = document.getElementById("fetchBtn");
+                if (this.id === "dataTab") {
+                    fetchBtn.style.display = "inline-block";
+
+                } else {
+                    fetchBtn.style.display = "none";
+                }
+            });
+        });
+
+        function fetchHistory() {
+            const date = document.getElementById("dateInput").value;
+            const time = document.getElementById("timeSelect").value.replace("-", ":"); const file = document.getElementById("fileSelect").value;
+
+            if (date && time && file) {
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send("fetchHistory|" + date + "|" + time + "|" + file);
+                } else {
+                    alert("Not connected to server.");
+                }
+            } else {
+                if (!date) alert("Please select a date");
+                else if (!time) alert("Please select a time");
+                else if (!file) alert("Please wait for files to load or select a file");
+            }
+        }
+        // Replace the existing dbDateInput event listener with this:
+        document.getElementById("dbDateInput").addEventListener("change", function () {
+            const date = this.value;
+            if (!date) return;
+
+            // Clear dropdowns BEFORE sending request
+            const timeSelect = document.getElementById("dbTimeSelect");
+            const fileSelect = document.getElementById("dbFileSelect");
+            timeSelect.innerHTML = '<option value="">Select Time</option>';
+            fileSelect.innerHTML = '<option value="">Select a file</option>';
+
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send("getDbTimes|" + date);
+            }
+        });
+        // Update this event listener in your HTML/JS file
+        document.getElementById("dbTimeSelect").addEventListener("change", function () {
+
+            const date = document.getElementById("dbDateInput").value;
+            const time = this.value;
+
+            console.log("Sending request:", "getDbFiles|" + date + "|" + time);
+
+            if (date && time && ws.readyState === WebSocket.OPEN) {
+                ws.send("getDbFiles|" + date + "|" + time);
+            }
+        });
+
+
+        function connectDB() {
+            let db = document.getElementById("db").value;
+            let user = document.getElementById("user").value;
+            let pass = document.getElementById("pass").value;
+
+            ws.send(`connectDB|${db}|${user}|${pass}`);
+        }
+        function disconnectDB() {
+            ws.send("disconnectDB");
+            document.getElementById("dbStatus").innerHTML = "🔴 Disconnected";
+            document.getElementById("dbStatus").style.color = "red";
+
+        }
+
+        function loadTable() {
+            let table = document.getElementById("tables").value;
+
+            // Check WebSocket / DB connection
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                alert("Database not connected!");
+                return;
+            }
+
+            // Optional: check if table selected
+            if (!table) {
+                alert("Please select a table!");
+                return;
+            }
+ currentTable = table;
+            console.log("Selected table:", table);
+
+            ws.send(`getTableData|${table}`);
+        }
+        function startServer() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                return;
+            }
+
+            ws = new WebSocket("ws://localhost:8080/");
+            const statusDiv = document.querySelector(".status");
+            const liveDiv = document.getElementById("live");
+
+            ws.onopen = () => {
+                // clearInterval(connectInterval);
+                //wasConnected = true;
+                statusDiv.textContent = "Status : Connected";
+                statusDiv.classList.remove("disconnected", "unknown");
+                statusDiv.classList.add("connected");
+                // ws.send("startServer");
+
+                //clear and reload full current log
+                liveDiv.innerHTML = "";
+                liveDiv.dataset.empty = "true";
+
+                //ws.send("getFileList");
+                ws.send("getCurrentLog");
+            };
+
+            ws.onmessage = (e) => {
+                console.log("Received message:", e.data);
+
+                let data;
+                try {
+                    console.log("RAW:", event.data);
+                    data = JSON.parse(e.data);
+                    console.log("PARSED:", data); // 
+                } catch (err) {
+                    console.log("non json message:", e.data);
+                    return;
+                }
+                // CONNECTED
+                if (data.type === "dbConnect" && data.status === "success") {
+                    document.getElementById("dbStatus").innerHTML = "🟢 DB|Connected";
+                    document.getElementById("dbStatus").style.color = "green";
+                }
+
+                // DISCONNECTED
+                if (data.type === "dbDisconnect") {
+                    document.getElementById("dbStatus").innerHTML = "🔴 DB|Disconnected";
+                    document.getElementById("dbStatus").style.color = "red";
+                }
+
+                // ERROR (optional but good)
+                if (data.type === "error") {
+                    document.getElementById("dbStatus").innerHTML = "🔴 DB|Disconnected";
+                    document.getElementById("dbStatus").style.color = "red";
+                }
+                if (data.type === "dbConnect") {
+                    if (data.status === "success") {
+                        alert("✅ Connected");
+                        closePopup(); // 👉 popup close
+
+                        let dropdown = document.getElementById("tables");
+                        dropdown.innerHTML = "";
+
+                        data.tables.forEach(t => {
+                            dropdown.innerHTML += `<option value="${t}">${t}</option>`;
+                        });
+
+                    } else {
+                        alert("❌ " + data.message);
+                    }
+                }
+                if (data.type === "dbDisconnect") {
+                    alert("Database Disconnected Successfully");
+
+                    // optional UI reset
+                    document.getElementById("tables").innerHTML = "<option>Select table</option>";
+                    document.getElementById("data").innerHTML = "";
+                }
+
+                // table data
+                if (data.type === "tableData") {
+                    console.log("Table data received");
+                    const dataDiv = document.getElementById("data");
+
+                    let table = "<table border='1' style='width:100%; border-collapse:collapse;'>";
+
+                    // Header
+                    table += "<tr>";
+                    data.columns.forEach(col => {
+                        table += `<th>${col}</th>`;
+                    });
+                    table += "</tr>";
+
+                    // Rows
+                    data.data.forEach(row => {
+                        table += "<tr>";
+                        data.columns.forEach(col => {
+                            table += `<td>${row[col]}</td>`;
+                        });
+                        table += "</tr>";
+                    });
+
+                    table += "</table>";
+
+                    dataDiv.innerHTML = table;
+                }
+                if (data.type === "dbTimeList") {
+
+                    const timeSelect = document.getElementById("dbTimeSelect");
+
+                    // only reset if dropdown is empty
+                    if (timeSelect.options.length <= 1) {
+
+                        timeSelect.innerHTML = '<option value="">Select Time</option>';
+
+                        data.times.forEach(time => {
+                            const option = document.createElement("option");
+                            option.value = time;
+                            option.textContent = time;
+                            timeSelect.appendChild(option);
+                        });
+                    }
+                }
+
+                else if (data.type === "dbFileList") {
+
+                    const fileSelect = document.getElementById("dbFileSelect");
+
+                    fileSelect.innerHTML = '<option value="">Select a file</option>';
+
+                    data.files.forEach(file => {
+
+                        const option = document.createElement("option");
+                        option.value = file;
+                        option.textContent = file;
+
+                        fileSelect.appendChild(option);
+                    });
+                }
+                if (data.type === "live") {
+                    if (liveDiv.dataset.empty !== "false") {
+                        liveDiv.innerHTML = "";
+                        liveDiv.dataset.empty = "false";
+                    }
+                    liveDiv.innerHTML += `<div class="live-message">${data.message}</div>`;
+                    liveDiv.scrollTop = liveDiv.scrollHeight;
+
+                    // const dataDiv = document.getElementById("data");
+                    // if (dataDiv.classList.contains("active")) {
+                    //     dataDiv.innerHTML += `<div class="live-message">${data.message}</div>`;
+                    //     dataDiv.scrollTop = dataDiv.scrollHeight;
+                    // }
+                }
+                else if (data.type === "status") {
+                    if (data.value === "Server started") {
+                        statusDiv.textContent = "Status : Connected";
+                        statusDiv.classList.remove("disconnected", "unknown");
+                        statusDiv.classList.add("connected");
+
+                    } else if (data.value === "connected") {
+                        statusDiv.textContent = "Status : Connected";
+                        statusDiv.classList.remove("disconnected", "unknown");
+                        statusDiv.classList.add("connected");
+
+                    } else if (data.value === "disconnected") {
+                        statusDiv.textContent = "Status : Disconnected";
+                        statusDiv.classList.remove("connected", "unknown");
+                        statusDiv.classList.add("disconnected");
+                    } else if (data.value === "Server stopped") {
+                        statusDiv.textContent = "Status : Disconnected";
+                        statusDiv.classList.remove("connected", "unknown");
+                        statusDiv.classList.add("disconnected");
+                    } else if (data.value === "Error") {
+                        statusDiv.textContent = "Status : Disconnected";
+                        statusDiv.classList.remove("connected", "unknown");
+                        statusDiv.classList.add("disconnected");
+                    }
+
+                }
+
+                else if (data.type === "fileList") {
+
+                    const timeSelect = document.getElementById("timeSelect");
+                    const fileSelect = document.getElementById("fileSelect");
+
+                    timeSelect.innerHTML = '<option value="">Select Time</option>';
+                    fileSelect.innerHTML = '<option value="">Select a file</option>';
+
+                    if (data.files && data.files.length > 0) {
+
+                        let timeMap = {};
+
+                        data.files.forEach(file => {
+
+                            const match = file.match(/_(\d{2}-\d{2})\.txt$/);
+
+                            if (match) {
+                                const time = match[1]; // HH-mm
+                                timeMap[time] = file; // store mapping
+                            }
+                        });
+
+                        Object.keys(timeMap)
+                            .sort()
+                            .reverse()
+                            .forEach(time => {
+                                const option = document.createElement("option");
+                                option.value = time;
+                                option.textContent = time.replace("-", ":");
+                                timeSelect.appendChild(option);
+                            });
+
+                        // Store mapping globally
+                        window.fileTimeMap = timeMap;
+                    }
+                }
+                else if (data.type === "history") {
+                    const historyDiv = document.getElementById("history");
+                    historyDiv.innerHTML = "";
+
+                    if (data.data && data.data.length > 0) {
+                        data.data.forEach(line => {
+                            const div = document.createElement("div");
+                            div.className = "live-message";
+                            div.textContent = line;
+                            historyDiv.appendChild(div);
+                        });
+                        historyDiv.scrollTop = historyDiv.scrollHeight;
+                    } else {
+                        historyDiv.textContent = "No history found for selected time.";
+                    }
+                }
+                else if (data.type === "data") {
+                    const dataDiv = document.getElementById("data");
+                    dataDiv.innerHTML = "";
+
+                    if (data.content && data.content.length > 0) {
+                        // data.content.forEach(line => {
+                        //     const div = document.createElement("div");
+                        //     div.className = "live-message";
+                        //     div.textContent = line;
+                        //     dataDiv.appendChild(div);
+                        //});
+                        dataDiv.textContent = "No database content found.";
+
+                        // dataDiv.scrollTop = dataDiv.scrollHeight;
+                    } else {
+                        dataDiv.textContent = "No database content found.";
+                    }
+                }
+
+
+
+                // Add this check in onmessage handler:
+                else if (data.type === "studentTableData") {
+                    let container = document.getElementById("data");
+                    container.innerHTML = "";
+
+                    let table = document.createElement("table");
+                    table.border = "1";
+                    table.style.borderCollapse = "collapse";
+                    table.style.width = "100%";
+
+                    let thead = document.createElement("thead");
+                    let tbody = document.createElement("tbody");
+
+                    let headerRow = document.createElement("tr");
+                    data.data[0].forEach(function (col) {
+                        let th = document.createElement("th");
+                        th.innerText = col;
+                        headerRow.appendChild(th);
+                    });
+                    thead.appendChild(headerRow);
+
+                    for (let i = 1; i < data.data.length; i++) {
+                        let tr = document.createElement("tr");
+                        data.data[i].forEach(function (col) {
+                            let td = document.createElement("td");
+                            td.innerText = col;
+                            tr.appendChild(td);
+                        });
+                        tbody.appendChild(tr);
+                    }
+
+                    table.appendChild(thead);
+                    table.appendChild(tbody);
+                    container.appendChild(table);
+
+                    //reload database times
+                    const date = document.getElementById("dbDateInput").value;
+
+                    if (date && ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send("getDbTimes|" + date);
+
+                    }
+                    // Show success message
+                    // alert("Data loaded successfully!");
+                }
+                else if (data.type === "dbStatus") {
+
+                    if (data.status === "connected") {
+                        alert("Database Connected Successfully ✅");
+                    } else {
+
+                        alert("Database Connection Failed ❌\n" + data.message);
+                    }
+                }
+            };
+
+            ws.onclose = () => {
+                if (wasConnected) {
+                    const statusDiv = document.querySelector(".status");
+                    statusDiv.textContent = "Status : Disconnected";
+                    statusDiv.classList.remove("connected", "unknown");
+                    statusDiv.classList.add("disconnected");
+                }
+                // } else {
+                //     const statusDiv = document.querySelector(".status");
+                //     statusDiv.textContent = "Status : Unknown";
+                //     statusDiv.classList.remove("connected", "disconnected");
+                //     statusDiv.classList.add("unknown");
+                // }
+            };
+
+            ws.onerror = (err) => {
+                const statusDiv = document.querySelector(".status");
+                statusDiv.textContent = "Status : Unknown";
+                statusDiv.classList.remove("connected", "disconnected");
+                statusDiv.classList.add("unknown");
+                console.error("WebSocket error:", err);
+            };
+        }
+        ws.onload = function () {
+            document.getElementById("dbStatus").innerHTML = "🔴 Disconnected";
+        };
+        function stopServer() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.close();
+            }
+            //clearInterval(connectInterval);
+            const statusDiv = document.querySelector(".status");
+            statusDiv.textContent = "Status : Disconnected";
+            statusDiv.classList.remove("connected", "Unknown");
+
+            statusDiv.classList.add("disconnected");
+            // const liveDiv = document.getElementById("live");
+            // liveDiv.innerHTML = "Live messages will appear here";
+            // liveDiv.dataset.empty = "true";
+        }
+        function closeModal() {
+            document.getElementById("dataModal").style.display = "none";
+        }
+        function clearActiveTab() {
+
+            const confirmClear = confirm("Are you sure you want to clear this tab data?");
+
+            if (!confirmClear) {
+                return; // user pressed Cancel
+            }
+
+            if (document.getElementById("live").classList.contains("active")) {
+                const liveDiv = document.getElementById("live");
+                liveDiv.innerHTML = "Live messages will appear here";
+                liveDiv.dataset.empty = "true";
+            }
+
+            else if (document.getElementById("history").classList.contains("active")) {
+                const historyDiv = document.getElementById("history");
+                historyDiv.innerHTML = "";
+            }
+
+            else if (document.getElementById("data").classList.contains("active")) {
+                const dataDiv = document.getElementById("data");
+                dataDiv.innerHTML = "";
+            }
+        }
+
+        function openPopup() {
+            document.getElementById("popup").style.display = "block";
+        }
+
+        // ❌ close popup
+        function closePopup() {
+            document.getElementById("popup").style.display = "none";
+        }
+    </script>
+
+</body>
+
+</html>
