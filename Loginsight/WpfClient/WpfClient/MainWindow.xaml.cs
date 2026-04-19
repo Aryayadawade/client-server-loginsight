@@ -31,6 +31,7 @@ namespace WpfClient
 
         string Ip;
         int Port;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -64,7 +65,10 @@ namespace WpfClient
                 stream = client.GetStream();
                 Log($"CONNECTED TO SERVER {Ip}:{Port}");
                 byte[] buffer = new byte[1024];
+
+                Thread.Sleep(500);
                 LoadFilesFromServer();
+                LoadDbTablesFromServer();
                 while (client != null && client.Connected)
                 {
                     int bytesRead = stream.Read(buffer, 0, buffer.Length);
@@ -101,7 +105,7 @@ namespace WpfClient
                     {
                         ShowTable(message.Replace("DATA|", ""));
                     }
-                    else if (message.StartsWith("FILE_DATA|"))  
+                    else if (message.StartsWith("FILE_DATA|"))
                     {
                         ShowTable(message.Replace("FILE_DATA|", ""));
                     }
@@ -345,7 +349,31 @@ namespace WpfClient
         }
         private void Refresh_click(object sender, RoutedEventArgs e)
         {
-            LoadDbTablesFromServer();
+            try
+            {
+                // Save selected table
+                string selectedTable = cmbDBFiles.SelectedItem?.ToString();
+
+                // Reload tables from server
+                LoadDbTablesFromServer();
+
+                // Small delay 
+                Thread.Sleep(200);
+
+                // Fetch data again
+                if (!string.IsNullOrEmpty(selectedTable))
+                {
+                    string request = "GET_TABLE_DATA|" + selectedTable;
+                    byte[] data = Encoding.UTF8.GetBytes(request);
+                    stream.Write(data, 0, data.Length);
+                }
+
+                Log("Data refreshed successfully");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Refresh error: " + ex.Message);
+            }
         }
         private void DB_click(object sender, RoutedEventArgs e)
         {
